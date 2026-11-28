@@ -5,9 +5,9 @@ import sys
 import chess
 import chess.engine
 
-THINK_TIME = 0.1    # seconds per position, fast enough that typing moves never feels slow
-BLUNDER_DROP = 150  # about a pawn and a half, my personal line for a real blunder
-MIN_GAMES = 10      # fewer than this and the pattern is mostly noise
+THINK_TIME = 0.1    # seconds per position, short enough that typing moves never feels slow
+BLUNDER_DROP = 150  # about a pawn and a half, crucial enough
+MIN_GAMES = 10      # fewer games than this and the pattern means very little
 SAVE_FILE = "games.json"
 
 
@@ -26,7 +26,6 @@ def get_eval(engine, board, my_color):
 
 
 def get_phase(move_number):
-    # I picked these cutoffs from how my own games usually go
     if move_number <= 15:
         return "opening"
     if move_number <= 35:
@@ -39,7 +38,6 @@ def load_games():
         with open(SAVE_FILE) as f:
             return json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
-        # First run or a broken file, either way I start with a clean list
         return []
 
 
@@ -48,9 +46,21 @@ def save_games(games):
         json.dump(games, f, indent=2)
 
 
-def print_report(games):
+def ask_report_color():
+    while True:
+        answer = input("Report for white, black, or all games? ").strip().lower()
+        if answer in ("white", "black", "all"):
+            return answer
+        print("Type white, black, or all.")
+
+
+def print_report(games, report_color):
+    # Only keep the games where I played the color I asked for
+    if report_color != "all":
+        games = [game for game in games if game.get("color") == report_color]
+
     if len(games) < MIN_GAMES:
-        print(f"Need {MIN_GAMES - len(games)} more games for a report.")
+        print(f"Need {MIN_GAMES - len(games)} more {report_color} games for a report.")
         return
 
     counts = {"opening": 0, "middlegame": 0, "endgame": 0}
@@ -60,7 +70,12 @@ def print_report(games):
 
     for phase, count in counts.items():
         print(f"{phase}: {count}")
-    print(f"Your worst phase is the {max(counts, key=counts.get)}.")
+
+    worst = "opening"
+    for phase in counts:
+        if counts[phase] > counts[worst]:
+            worst = phase
+    print(f"Your worst phase is the {worst}.")
 
 
 def ask_color():
@@ -94,7 +109,7 @@ def play_game(engine):
             print("Illegal or unreadable move, try again.")
             continue
 
-        # Save these before pushing, because the board changes after
+        # Grab these before pushing, because the board changes after
         is_my_move = board.turn == my_color
         move_number = board.fullmove_number
         move_text = board.san(move)
@@ -102,7 +117,7 @@ def play_game(engine):
 
         new_eval = get_eval(engine, board, my_color)
 
-        # Only my moves count, I'm tracking my mistakes, not my opponent's
+        # Only my moves count, I'm tracking my own mistakes
         if is_my_move and last_eval - new_eval > BLUNDER_DROP:
             phase = get_phase(move_number)
             print(f"Blunder! Eval dropped {last_eval - new_eval} cp ({phase})")
@@ -110,21 +125,23 @@ def play_game(engine):
 
         last_eval = new_eval
 
-    return blunders
+    return my_color, blunders
 
 
 if __name__ == "__main__":
     engine = start_engine()
     games = load_games()
     try:
-        found = play_game(engine)
+        my_color, found = play_game(engine)
         print(f"Blunders this game: {len(found)}")
         for blunder in found:
             print(f"Move {blunder['move_number']}: {blunder['move']} ({blunder['phase']})")
 
-        games.append({"blunders": found})
+        # Saving my color so the report can split white games from black games
+        color_name = "white" if my_color == chess.WHITE else "black"
+        games.append({"color": color_name, "blunders": found})
         save_games(games)
         print(f"Game saved. Total games: {len(games)}")
-        print_report(games)
+        print_report(games, ask_report_color())
     finally:
         engine.quit()
