@@ -53,13 +53,13 @@ Are you White or Black? (w/b): w
 Enter moves like e4 or Nf3. Use capitals for pieces. Type 'done' to finish.
 White move: e4
 Black move: e5
-White move: Qh5
+White move: Qf3
 Black move: Nc6
 White move: Qxf7
-Blunder! Eval dropped 650 cp (opening)
+Blunder! Eval dropped 888 cp (opening)
 Black move: done
 Blunders this game: 1
-Move 3: Qxf7 (opening)
+Move 3: Qxf7+ (opening)
 Game saved. Total games: 1
 Report for white, black, or all games? all
 Need 9 more all games for a report.
