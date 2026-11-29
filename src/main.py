@@ -109,7 +109,7 @@ def play_game(engine):
             print("Illegal or unreadable move, try again.")
             continue
 
-        # Grab these before pushing, because the board changes after
+        # Important to grab these before pushing, because the board changes after
         is_my_move = board.turn == my_color
         move_number = board.fullmove_number
         move_text = board.san(move)

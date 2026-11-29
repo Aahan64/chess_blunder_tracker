@@ -93,7 +93,7 @@ Your worst phase is the middlegame.
 - [ ] Charts of blunder trends over time
 
 ## Demo
-Video walkthrough: 
+Video walkthrough: https://youtu.be/87s6wP6Qlw4
 
 ## Docs
 - [Eisenhower Matrix](Eisenhower_Matrix.pdf)
